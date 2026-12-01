@@ -23,15 +23,79 @@ public class MyDate {
 
         public final int monthNumber;
 
-        private Months(int monthNumber) {
+        private Months(int monthNumber)
+        {
             this.monthNumber = monthNumber;
         }
 
-        public static Months toMonth( int monthNumber ) {
+        public static Months toMonth( int monthNumber )
+        {
             for (Months m : values())
                 if (m.monthNumber == monthNumber)
                     return m;
             return null;
+        }
+    }
+
+    private int day;
+    private Months month;
+    private int year;
+
+    public MyDate()
+    {
+        this(1, Months.JANUARY, 1970);
+    }
+
+    public MyDate(int day, Months month, int year)
+    {
+        if (month == null)
+            throw new IllegalArgumentException(ERR_INVALID_MONTH);
+        if (day < 1 || day > 31)
+            throw new IllegalArgumentException(ERR_INVALID_DAY);
+        if (day > daysInMonth(month, year))
+            throw new IllegalArgumentException(ERR_INVALID_DATE);
+        this.day = day;
+        this.month = month;
+        this.year = year;
+    }
+
+    public int getDay() { return day; }
+    public Months getMonth() { return month; }
+    public int getYear() { return year; }
+
+    public void setDay(int day) {
+        if (day < 1 || day > daysInMonth(month, year))
+            throw new IllegalArgumentException(ERR_INVALID_DAY);
+        this.day = day;
+    }
+
+    public void setMonth(Months month) {
+        if (month == null || day > daysInMonth(month, year))
+            throw new IllegalArgumentException(ERR_INVALID_MONTH);
+        this.month = month;
+    }
+
+    public void setYear(int year) {
+        if (day > daysInMonth(month, year))
+            throw new IllegalArgumentException(ERR_INVALID_YEAR);
+        this.year = year;
+    }
+
+    private static boolean isLeapYear(int year) {
+        return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    }
+
+    private static int daysInMonth(Months month, int year) {
+        switch (month) {
+            case FEBRUARY:
+                return isLeapYear(year) ? 29 : 28;
+            case APRIL:
+            case JUNE:
+            case SEPTEMBER:
+            case NOVEMBER:
+                return 30;
+            default:
+                return 31;
         }
     }
 }
